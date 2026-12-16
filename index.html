@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f8f6"><title>Move — Cloud Exercise Tracker</title>
+<style>
+:root{--bg:#f7f8f6;--card:#fff;--ink:#1d2924;--muted:#748078;--line:#e5eae6;--green:#237a55;--pale:#e5f3eb;--red:#b94b4b;--amber:#a46b20;--shadow:0 8px 28px #20372a0b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}
+.app{max-width:760px;margin:auto;padding:18px 16px 90px}.top{display:flex;align-items:center;justify-content:space-between;margin:8px 0 20px}.brand{font-weight:800;font-size:22px;letter-spacing:-.5px}.brand span{color:var(--green)}.date{color:var(--muted);font-size:13px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#edf1ed;padding:5px;border-radius:14px;margin-bottom:18px}
+.tab{padding:10px 3px;border-radius:10px;background:transparent;color:var(--muted);font-size:13px;font-weight:650}.tab.active{background:white;color:var(--green);box-shadow:0 2px 8px #0000000b}
+h1{font-size:25px;line-height:1.2;margin:4px 0 5px;letter-spacing:-.6px}h2{font-size:17px;margin:0 0 12px}p.sub{margin:0 0 18px;color:var(--muted);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:var(--shadow)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+.progress{height:8px;background:#edf1ed;border-radius:20px;overflow:hidden;margin-top:12px}.bar{height:100%;background:var(--green);border-radius:20px;transition:width .2s}
+.exercise{padding:14px 0;border-bottom:1px solid var(--line)}.exercise:last-child{border:0;padding-bottom:0}.exname{font-weight:700}.dose{font-size:13px;color:var(--muted);margin-top:2px}
+.tick{width:27px;height:27px;accent-color:var(--green);flex-shrink:0}.exactions{display:flex;gap:8px;align-items:center}.linkbtn{background:none;color:var(--green);padding:4px 0;font-size:12px;font-weight:700}
+input,textarea,select{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px 12px;background:white;color:var(--ink);outline:none}input:focus,textarea:focus,select:focus{border-color:#80b99a}textarea{min-height:68px;resize:vertical}
+label{display:block;font-size:12px;font-weight:650;color:var(--muted);margin:10px 0 5px}.btn{background:var(--green);color:white;padding:11px 15px;border-radius:11px;font-weight:700}.btn.secondary{background:var(--pale);color:var(--green)}.btn.ghost{background:#f0f3f0;color:var(--ink)}.btn.danger{background:#fff0f0;color:var(--red)}.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kpi{background:#f6f8f6;border-radius:13px;padding:12px}.kpi strong{display:block;font-size:23px}.kpi span{font-size:11px;color:var(--muted)}
+.monthnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.monthnav button{background:#f0f3f0;border-radius:9px;padding:7px 12px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.weekday{text-align:center;font-size:11px;color:var(--muted);padding:4px}.day{min-height:54px;border-radius:10px;background:#f3f5f3;padding:6px 3px;text-align:center;border:1px solid transparent;font-size:12px}.day .num{font-weight:700}.day .dot{display:block;font-size:10px;margin-top:4px}.day.done{background:#e5f3eb;color:#176b46}.day.partial{background:#fff4df;color:#8c5c16}.day.missed{background:#fff0f0;color:#a33d3d}.day.selected{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 5px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:650;font-size:11px}
+.hidden{display:none!important}.pill{border-radius:20px;padding:4px 8px;font-size:11px;background:#f0f3f0;color:var(--muted)}.pill.good{background:var(--pale);color:var(--green)}.pill.bad{background:#fff0f0;color:var(--red)}
+.detail{background:#f7f9f7;border-radius:12px;padding:10px;margin-top:9px}.empty{text-align:center;color:var(--muted);padding:25px 8px;font-size:13px}
+.footer{font-size:11px;color:var(--muted);text-align:center;margin:24px 0}
+.modal{position:fixed;inset:0;background:#13251dcc;display:flex;align-items:flex-end;justify-content:center;padding:12px;z-index:5}.sheet{background:white;border-radius:20px 20px 14px 14px;padding:20px;width:min(100%,600px);max-height:90vh;overflow:auto}
+@media(min-width:650px){.modal{align-items:center}.sheet{border-radius:20px}.app{padding-top:28px}.day{min-height:66px}}
+</style>
+</head>
+<body><main class="app">
+<header class="top"><div class="brand">move<span>.</span></div><div class="date" id="todayLabel"></div></header>
+<section id="authPanel" class="card">
+<h2>Connect your cloud account</h2>
+<p class="small">Sign in to sync your exercise history across devices. Your records are stored in your private Supabase account.</p>
+<div id="configWarning" class="detail hidden">First complete the Supabase setup in README.md and add your project URL and publishable key to config.js.</div>
+<label>Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com">
+<label>Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 8 characters">
+<div class="btnrow"><button class="btn" onclick="signIn()">Sign in</button><button class="btn secondary" onclick="signUp()">Create account</button></div>
+<div id="authMessage" class="small" style="margin-top:10px" role="status"></div>
+</section>
+<section id="cloudBar" class="card hidden"><div class="row"><div><b id="accountLabel">Cloud account</b><div id="syncStatus" class="small">Connecting…</div></div><button class="btn ghost" onclick="signOut()">Sign out</button></div></section>
+<div id="trackerArea" class="hidden">
+<nav class="tabs">
+<button class="tab active" data-tab="today">Today</button><button class="tab" data-tab="calendar">Calendar</button><button class="tab" data-tab="stats">Insights</button><button class="tab" data-tab="library">Exercises</button>
+</nav>
+<section id="today">
+<h1>Daily check-in</h1><p class="sub" id="longDate"></p>
+<div class="card">
+<div class="row"><div><b>Today's progress</b><div class="small" id="progressText">0 of 1 completed</div></div><strong id="progressPct" style="font-size:25px;color:var(--green)">0%</strong></div>
+<div class="progress"><div class="bar" id="progressBar" style="width:0%"></div></div>
+</div>
+<div class="card"><div class="row"><h2 style="margin:0">Your exercises</h2><span class="pill" id="scheduledCount">Daily plan</span></div><div id="todayList"></div></div>
+<div class="card"><h2>Daily note</h2><textarea id="dailyNote" placeholder="Energy, pain, how the session felt…"></textarea><div class="small" style="margin-top:6px">Saved automatically on this device.</div></div>
+<div class="btnrow"><button class="btn secondary" onclick="exportICS()">Download calendar file (.ics)</button></div>
+</section>
+<section id="calendar" class="hidden">
+<h1>Calendar</h1><p class="sub">Your exercise consistency, day by day.</p>
+<div class="card"><div class="monthnav"><button onclick="shiftMonth(-1)">‹</button><b id="monthTitle"></b><button onclick="shiftMonth(1)">›</button></div><div class="calendar" id="calendarGrid"></div><div class="row small" style="justify-content:flex-start;gap:12px;margin-top:12px"><span>🟩 Completed</span><span>🟨 Partial</span><span>🟥 Missed</span><span>⬜ No entry</span></div></div>
+<div class="card"><h2 id="selectedTitle">Selected day</h2><div id="selectedDetails" class="small">Select a date to see the exercise log.</div></div>
+</section>
+<section id="stats" class="hidden">
+<h1>Insights</h1><p class="sub">Monthly view of your consistency and exercise history.</p>
+<div class="card"><div class="monthnav"><button onclick="shiftMonth(-1)">‹</button><b id="statsMonth"></b><button onclick="shiftMonth(1)">›</button></div><div class="kpis"><div class="kpi"><strong id="activeDays">0</strong><span>Active days</span></div><div class="kpi"><strong id="completedTotal">0</strong><span>Exercises done</span></div><div class="kpi"><strong id="missedTotal">0</strong><span>Missed exercises</span></div></div></div>
+<div class="card"><h2>Exercise-wise summary</h2><div id="exerciseStats"></div></div>
+<div class="card"><h2>Missed exercise details</h2><div id="missedDetails" class="small"></div></div>
+<div class="card"><h2>Export / backup</h2><p class="small">Download your full tracker data as JSON. Keep a backup when changing phones or browsers.</p><div class="btnrow"><button class="btn secondary" onclick="backup()">Download backup</button><label class="btn ghost" style="margin:0;display:inline-flex;align-items:center">Restore backup<input type="file" accept="application/json" id="restoreFile" hidden onchange="restore(event)"></label></div></div>
+</section>
+<section id="library" class="hidden">
+<h1>Exercise library</h1><p class="sub">Manage your daily plan and keep instructions close at hand.</p>
+<div id="libraryList"></div><button class="btn" onclick="openEditor()">＋ Add exercise</button>
+<div class="card"><h2>Schedule</h2><p class="small">All active exercises are currently scheduled every day. You can pause an exercise by editing it.</p></div>
+</section>
+<div class="footer">Cloud sync enabled when signed in. Keep occasional JSON backups too.</div>
+</div>
+</main>
+<div id="modal" class="modal hidden" onclick="if(event.target===this)closeEditor()"><div class="sheet"><div class="row"><h2 id="modalTitle">Add exercise</h2><button class="linkbtn" onclick="closeEditor()">Close</button></div>
+<input type="hidden" id="editId"><label>Exercise name</label><input id="fName" placeholder="e.g. Pelvic Tilt"><div class="row"><div style="flex:1"><label>Reps / duration</label><input id="fDose" placeholder="10 reps × 2 sets"></div><div style="flex:1"><label>Frequency</label><select id="fActive"><option value="true">Daily</option><option value="false">Paused</option></select></div></div>
+<label>Instructions / details</label><textarea id="fDetails" placeholder="How to perform it, technique, precautions…"></textarea><label>Personal notes</label><textarea id="fNotes" placeholder="Anything you want to remember…"></textarea><div class="btnrow"><button class="btn" onclick="saveExercise()">Save exercise</button><button class="btn danger" id="deleteBtn" onclick="deleteExercise()">Delete</button></div>
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./config.js"></script>
+<script>
+const KEY='move_tracker_v1';
+let data=load(), viewMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1), selectedDate=iso(new Date());
+function iso(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{exercises:[{id:'pelvic-tilt',name:'Pelvic Tilt',dose:'10 reps',details:'Add your preferred technique and precautions here.',notes:'',active:true}],logs:{}}}catch(e){return {exercises:[],logs:{}}}}
+let cloudClient=null, cloudUser=null, syncTimer=null;
+function setSync(msg){let el=document.getElementById('syncStatus');if(el)el.textContent=msg}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));if(cloudClient&&cloudUser){setSync('Saving to cloud…');clearTimeout(syncTimer);syncTimer=setTimeout(syncToCloud,450)}}
+async function syncToCloud(){
+ if(!cloudClient||!cloudUser)return;
+ const {error}=await cloudClient.from('exercise_tracker_data').upsert({user_id:cloudUser.id,payload:data,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+ if(error){setSync('Cloud save failed: '+error.message+' — local copy retained');}
+ else setSync('Synced · '+new Date().toLocaleTimeString());
+}
+async function signIn(){
+ if(!cloudClient){authMsg('Add your Supabase URL and publishable key to config.js first.');return}
+ const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;
+ if(!email||!password){authMsg('Enter your email and password.');return}
+ authMsg('Signing in…');const {error}=await cloudClient.auth.signInWithPassword({email,password});authMsg(error?error.message:'Signed in. Loading your data…');
+}
+async function signUp(){
+ if(!cloudClient){authMsg('Add your Supabase URL and publishable key to config.js first.');return}
+ const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;
+ if(!email||password.length<8){authMsg('Enter an email and a password of at least 8 characters.');return}
+ authMsg('Creating account…');const {data:result,error}=await cloudClient.auth.signUp({email,password});
+ authMsg(error?error.message:(result.session?'Account created. Signing in…':'Account created. Check your email to confirm, then sign in.'));
+}
+function authMsg(s){document.getElementById('authMessage').textContent=s}
+async function handleSession(session){
+ cloudUser=session?.user||null;
+ const panel=document.getElementById('authPanel'),bar=document.getElementById('cloudBar'),area=document.getElementById('trackerArea');
+ if(!cloudUser){panel.classList.remove('hidden');bar.classList.add('hidden');area.classList.add('hidden');return}
+ panel.classList.add('hidden');bar.classList.remove('hidden');area.classList.remove('hidden');
+ document.getElementById('accountLabel').textContent=cloudUser.email||'Cloud account';setSync('Loading cloud records…');
+ const {data:row,error}=await cloudClient.from('exercise_tracker_data').select('payload').eq('user_id',cloudUser.id).maybeSingle();
+ if(error){setSync('Could not load cloud data: '+error.message);return}
+ if(row?.payload){data=row.payload;localStorage.setItem(KEY,JSON.stringify(data));setSync('Cloud data loaded');}
+ else {setSync('Creating your cloud record…');await syncToCloud();}
+ render();
+}
+async function signOut(){if(cloudClient)await cloudClient.auth.signOut();cloudUser=null;handleSession(null)}
+async function initCloud(){
+ const cfg=window.MOVE_CONFIG||{};
+ if(!cfg.url||!cfg.publishableKey||cfg.url.includes('YOUR_')||cfg.publishableKey.includes('YOUR_')){
+ document.getElementById('configWarning').classList.remove('hidden');authMsg('Cloud setup is not configured yet. Follow README.md.');return;
+ }
+ if(!window.supabase?.createClient){authMsg('Could not load Supabase library. Check your internet connection.');return}
+ cloudClient=window.supabase.createClient(cfg.url,cfg.publishableKey);
+ const {data:{session}}=await cloudClient.auth.getSession();await handleSession(session);
+ cloudClient.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>handleSession(session),0)});
+}
+function logFor(day){if(!data.logs[day])data.logs[day]={done:{},remarks:{},note:''};return data.logs[day]}
+function active(){return data.exercises.filter(x=>x.active)}
+function dayStatus(day){let a=active();if(!a.length)return 'none';let l=data.logs[day];if(!l)return 'none';let n=a.filter(x=>l.done[x.id]).length;return n===0?'missed':n===a.length?'done':'partial'}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){let now=new Date();document.getElementById('todayLabel').textContent=now.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});document.getElementById('longDate').textContent=now.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+renderToday();renderCalendar();renderStats();renderLibrary()}
+function renderToday(){let day=iso(new Date()),l=logFor(day),a=active(),n=a.filter(x=>l.done[x.id]).length,p=a.length?Math.round(n/a.length*100):0;
+document.getElementById('progressText').textContent=`${n} of ${a.length} completed`;document.getElementById('progressPct').textContent=p+'%';document.getElementById('progressBar').style.width=p+'%';document.getElementById('scheduledCount').textContent=a.length+' daily exercises';
+document.getElementById('todayList').innerHTML=a.length?a.map(x=>`<div class="exercise"><div class="row"><div style="flex:1;min-width:0"><div class="exname">${esc(x.name)}</div><div class="dose">${esc(x.dose)}</div></div><div class="exactions"><button class="linkbtn" onclick="showExercise('${x.id}')">Details</button><input class="tick" type="checkbox" ${l.done[x.id]?'checked':''} aria-label="Mark ${esc(x.name)} complete" onchange="toggle('${x.id}',this.checked)"></div></div><div class="detail"><label style="margin-top:0">Today's remark</label><input placeholder="e.g. felt comfortable, mild stiffness…" value="${esc(l.remarks[x.id]||'')}" onchange="remark('${x.id}',this.value)"></div></div>`).join(''):'<div class="empty">No active exercises yet. Add your exercises in the Exercises tab.</div>';
+let dn=document.getElementById('dailyNote');dn.value=l.note||'';dn.oninput=()=>{logFor(iso(new Date())).note=dn.value;save()}}
+function toggle(id,v){let l=logFor(iso(new Date()));l.done[id]=v;save();render()}
+function remark(id,v){logFor(iso(new Date())).remarks[id]=v;save()}
+function renderCalendar(){let y=viewMonth.getFullYear(),m=viewMonth.getMonth(),first=new Date(y,m,1),offset=(first.getDay()+6)%7,total=new Date(y,m+1,0).getDate();document.getElementById('monthTitle').textContent=first.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+let s=['M','T','W','T','F','S','S'].map(x=>`<div class="weekday">${x}</div>`).join('');for(let i=0;i<offset;i++)s+='<div></div>';for(let d=1;d<=total;d++){let day=iso(new Date(y,m,d)),st=dayStatus(day),l=data.logs[day],done=l?active().filter(x=>l.done[x.id]).length:0;s+=`<button class="day ${st} ${selectedDate===day?'selected':''}" onclick="selectDay('${day}')"><span class="num">${d}</span><span class="dot">${st==='done'?'✓':st==='partial'?done+'/'+active().length:st==='missed'?'•':''}</span></button>`}document.getElementById('calendarGrid').innerHTML=s;document.getElementById('selectedTitle').textContent=new Date(selectedDate+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});let l=data.logs[selectedDate];document.getElementById('selectedDetails').innerHTML=l?active().map(x=>`<div style="padding:5px 0"><b>${esc(x.name)}</b> — ${l.done[x.id]?'Completed':'Not completed'}${l.remarks[x.id]?'<br><span class="muted">Remark: '+esc(l.remarks[x.id])+'</span>':''}</div>`).join('')+(l.note?'<p>Daily note: '+esc(l.note)+'</p>':''):'No log saved for this date.'}
+function selectDay(d){selectedDate=d;renderCalendar()}
+function shiftMonth(n){viewMonth.setMonth(viewMonth.getMonth()+n);renderCalendar();renderStats()}
+function renderStats(){let y=viewMonth.getFullYear(),m=viewMonth.getMonth(),days=new Date(y,m+1,0).getDate(),a=active(),activeDays=0,doneTotal=0,missedTotal=0,counts={};a.forEach(x=>counts[x.id]={done:0,missed:0});for(let d=1;d<=days;d++){let key=iso(new Date(y,m,d)),l=data.logs[key];if(!l)continue;let n=0;a.forEach(x=>{if(l.done[x.id]){counts[x.id].done++;doneTotal++;n++}else{counts[x.id].missed++;missedTotal++}});if(n>0)activeDays++}
+document.getElementById('statsMonth').textContent=new Date(y,m,1).toLocaleDateString(undefined,{month:'long',year:'numeric'});document.getElementById('activeDays').textContent=activeDays;document.getElementById('completedTotal').textContent=doneTotal;document.getElementById('missedTotal').textContent=missedTotal;
+document.getElementById('exerciseStats').innerHTML=a.length?'<table><thead><tr><th>Exercise</th><th>Done</th><th>Missed</th></tr></thead><tbody>'+a.map(x=>`<tr><td>${esc(x.name)}</td><td>${counts[x.id].done}</td><td>${counts[x.id].missed}</td></tr>`).join('')+'</tbody></table>':'<div class="empty">Add active exercises to see statistics.</div>';
+let misses=[];for(let d=1;d<=days;d++){let key=iso(new Date(y,m,d)),l=data.logs[key];if(l)a.forEach(x=>{if(!l.done[x.id])misses.push(`${key}: ${x.name}${l.remarks[x.id]?' — '+l.remarks[x.id]:''}`)})}document.getElementById('missedDetails').innerHTML=misses.length?misses.map(x=>'<div style="padding:5px 0;border-bottom:1px solid var(--line)">'+esc(x)+'</div>').join(''):'No missed exercises recorded in this month's logged days.'}
+function renderLibrary(){document.getElementById('libraryList').innerHTML=data.exercises.length?data.exercises.map(x=>`<div class="card"><div class="row"><div style="flex:1"><b>${esc(x.name)}</b><div class="small">${esc(x.dose)} · ${x.active?'Daily':'Paused'}</div></div><button class="linkbtn" onclick="editExercise('${x.id}')">Edit</button></div>${x.details?'<p class="small">'+esc(x.details)+'</p>':''}</div>`).join(''):'<div class="empty">Your exercise library is empty.</div>'}
+function openEditor(x){document.getElementById('modalTitle').textContent=x?'Edit exercise':'Add exercise';document.getElementById('editId').value=x?.id||'';document.getElementById('fName').value=x?.name||'';document.getElementById('fDose').value=x?.dose||'';document.getElementById('fActive').value=String(x?.active??true);document.getElementById('fDetails').value=x?.details||'';document.getElementById('fNotes').value=x?.notes||'';document.getElementById('deleteBtn').classList.toggle('hidden',!x);document.getElementById('modal').classList.remove('hidden')}
+function editExercise(id){openEditor(data.exercises.find(x=>x.id===id))}
+function saveExercise(){let id=document.getElementById('editId').value,name=document.getElementById('fName').value.trim();if(!name){alert('Please enter an exercise name.');return}let obj={id:id||'ex-'+Date.now(),name,dose:document.getElementById('fDose').value.trim(),active:document.getElementById('fActive').value==='true',details:document.getElementById('fDetails').value.trim(),notes:document.getElementById('fNotes').value.trim()};let i=data.exercises.findIndex(x=>x.id===id);if(i>=0)data.exercises[i]=obj;else data.exercises.push(obj);save();closeEditor();render()}
+function deleteExercise(){let id=document.getElementById('editId').value;if(confirm('Delete this exercise from your library? Past log data is retained in your backup but will no longer appear in summaries.')){data.exercises=data.exercises.filter(x=>x.id!==id);save();closeEditor();render()}}
+function closeEditor(){document.getElementById('modal').classList.add('hidden')}
+function showExercise(id){let x=data.exercises.find(x=>x.id===id);alert(x.name+'\\n'+(x.dose||'')+'\\n\\n'+(x.details||'No instructions added yet. Edit it in Exercises to add details.'))}
+function backup(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='move-exercise-backup-'+iso(new Date())+'.json';a.click();URL.revokeObjectURL(a.href)}
+function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let v=JSON.parse(r.result);if(!Array.isArray(v.exercises)||!v.logs)throw 0;if(confirm('Replace current tracker data with this backup?')){data=v;save();render();alert('Backup restored.')}}catch(_){alert('This file does not look like a valid Move backup.')}};r.readAsText(f)}
+function exportICS(){let events=[];for(let [day,l] of Object.entries(data.logs)){let names=active().filter(x=>l.done[x.id]).map(x=>x.name);if(!names.length)continue;let date=day.replaceAll('-','');let note=names.join(', ')+(l.note?' — '+l.note:'');events.push('BEGIN:VEVENT\r\nUID:move-'+date+'@local\r\nDTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'')+'\r\nDTSTART;VALUE=DATE:'+date+'\r\nDTEND;VALUE=DATE:'+nextDate(day)+'\r\nSUMMARY:Exercise completed ('+names.length+')\r\nDESCRIPTION:'+note.replace(/[,;\\]/g,' ')+'\r\nEND:VEVENT')}if(!events.length){alert('Complete at least one exercise first, then export your calendar.');return}let ics='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Move Exercise Tracker//EN\r\nCALSCALE:GREGORIAN\r\n'+events.join('\r\n')+'\r\nEND:VCALENDAR';let blob=new Blob([ics],{type:'text/calendar'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='move-exercise-calendar.ics';a.click();URL.revokeObjectURL(a.href);alert('Calendar file downloaded. Import it into Google Calendar using Settings → Import & export → Import. This is a one-time export, not automatic event syncing.')}
+function nextDate(s){let d=new Date(s+'T12:00:00');d.setDate(d.getDate()+1);return iso(d).replaceAll('-','')}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['today','calendar','stats','library'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==b.dataset.tab));render()}));
+initCloud();
+</script></body></html>
